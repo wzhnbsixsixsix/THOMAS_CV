@@ -1,0 +1,9 @@
+# 2026-11-04: 仅保留可交付 PDF，忽略编译缓存与编辑器导出附属记录。
+build/
+conversations/
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.synctex.gz
+.DS_Store

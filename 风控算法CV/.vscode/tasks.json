@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Risk CV: build main file",
+      "type": "process",
+      "command": "/bin/bash",
+      "args": [
+        "-c",
+        "export PATH=\"$HOME/Library/TinyTeX/bin/universal-darwin:$PATH\"; exec latexmk \"$@\"",
+        "risk-cv",
+        "-cd",
+        "-lualatex",
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-outdir=build",
+        "${workspaceFolder}/王增焕-CItyU-AI.tex"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,363 @@
+% !TEX program = lualatex
+\documentclass[10pt, letterpaper]{article}
+% Packages:
+\usepackage[
+  ignoreheadfoot, % set margins without considering header and footer
+  top=2 cm, % separation between body and page edge from the top
+  bottom=2 cm, % separation between body and page edge from the bottom
+  left=2 cm, % separation between body and page edge from the left
+  right=2 cm, % separation between body and page edge from the right
+  footskip=1.0 cm, % separation between body and footer
+  % showframe % for debugging
+]{geometry} % for adjusting page geometry
+\usepackage{titlesec} % for customizing section titles
+\usepackage{tabularx} % for making tables with fixed width columns
+% 添加 ctex 宏包支持中文（LuaLaTeX）
+\usepackage[UTF8,fontset=none]{ctex}
+% 指定 CJK 字体，避免字体形状缺失警告
+\setCJKmainfont[
+  BoldFont={Noto Serif CJK SC Bold},
+  ItalicFont={Noto Serif CJK SC},
+  BoldItalicFont={Noto Serif CJK SC Bold},
+  FontFace={solid}{n}{Noto Serif CJK SC},
+  FontFace={regular}{n}{Noto Serif CJK SC}
+]{Noto Serif CJK SC}
+\setCJKsansfont[
+  BoldFont={Noto Sans CJK SC Bold},
+  ItalicFont={Noto Sans CJK SC},
+  BoldItalicFont={Noto Sans CJK SC Bold}
+]{Noto Sans CJK SC}
+\setCJKmonofont[
+  BoldFont={Noto Sans Mono CJK SC Bold},
+  ItalicFont={Noto Sans Mono CJK SC},
+  BoldItalicFont={Noto Sans Mono CJK SC Bold}
+]{Noto Sans Mono CJK SC}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{array} % tabularx requires this
+\usepackage[dvipsnames]{xcolor} % for coloring text
+\definecolor{primaryColor}{RGB}{0, 79, 144} % define primary color
+\usepackage{enumitem} % for customizing lists
+\usepackage{fontawesome5} % for using icons
+\usepackage{amsmath} % for math
+\usepackage[
+  pdftitle={王增焕的简历},
+  pdfauthor={王增焕},
+  pdfcreator={LaTeX with RenderCV},
+  colorlinks=true,
+  urlcolor=primaryColor
+]{hyperref} % for links, metadata and bookmarks
+\usepackage[pscoord]{eso-pic} % for floating text on the page
+\usepackage{calc} % for calculating lengths
+\usepackage{bookmark} % for bookmarks
+\usepackage{lastpage} % for getting the total number of pages
+\usepackage{changepage} % for one column entries (adjustwidth environment)
+\usepackage{paracol} % for two and three column entries
+\usepackage{ifthen} % for conditional statements
+\usepackage{needspace} % for avoiding page brake right after the section title
+\usepackage{iftex} % check if engine is pdflatex, xetex or luatex
+
+% Ensure that generated pdf is machine readable/ATS parsable:
+\ifPDFTeX
+\input{glyphtounicode}
+\pdfgentounicode=1
+% \usepackage[T1]{fontenc} % this breaks sb2nov
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\fi
+
+% Some settings:
+\linespread{1.20}\selectfont
+% 2026-11-04: 允许长技术列表在行边界自然换行，保持原字号与两页篇幅。
+\sloppy
+\setlength{\emergencystretch}{3em}
+\AtBeginEnvironment{adjustwidth}{\partopsep0pt} % remove space before adjustwidth environment
+\pagestyle{empty} % no header or footer
+\setcounter{secnumdepth}{0} % no section numbering
+\setlength{\parindent}{0pt} % no indentation
+\setlength{\topskip}{0pt} % no top skip
+\setlength{\columnsep}{0cm} % set column separation
+\makeatletter
+\let\ps@customFooterStyle\ps@plain % Copy the plain style to customFooterStyle
+
+% \patchcmd{\ps@customFooterStyle}{\thepage}{
+%     \color{gray}\textit{\small  第 \thepage{} 页，共 \pageref*{LastPage} 页}
+% }{}{} % replace number by desired string
+% \makeatother
+% \pagestyle{customFooterStyle}
+
+\titleformat{\section}{\needspace{4\baselineskip}\bfseries\large}{}{0pt}{}[\titlerule]
+
+\titlespacing{\section}{
+  % left space:
+  -1pt
+}{
+  % top space:
+  0.1 cm
+}{
+  % bottom space:
+  0.1 cm
+} % section title spacing
+
+\renewcommand\labelitemi{$\circ$} % custom bullet points
+\newenvironment{highlights}{
+  \begin{itemize}[
+        topsep=0.05 cm,
+        parsep=0.05 cm,
+        partopsep=0pt,
+        itemsep=0pt,
+        leftmargin=0.4 cm
+      ]
+    }{
+  \end{itemize}
+} % new environment for highlights
+
+\newenvironment{highlightsforbulletentries}{
+  \begin{itemize}[
+        topsep=0.10 cm,
+        parsep=0.10 cm,
+        partopsep=0pt,
+        itemsep=0pt,
+        leftmargin=10pt
+      ]
+    }{
+  \end{itemize}
+} % new environment for highlights for bullet entries
+
+\newenvironment{onecolentry}{
+  \begin{adjustwidth}{
+      0.2 cm + 0.00001 cm
+    }{
+      0.2 cm + 0.00001 cm
+    }
+  }{
+  \end{adjustwidth}
+} % new environment for one column entries
+
+\newenvironment{twocolentry}[2][]{
+  \onecolentry
+  \def\secondColumn{#2}
+  \setcolumnwidth{\fill, 4.5 cm}
+  \begin{paracol}{2}
+  }{
+    \switchcolumn \raggedleft \secondColumn
+  \end{paracol}
+  \endonecolentry
+} % new environment for two column entries
+
+\newenvironment{header}{
+  \setlength{\topsep}{0pt}\par\kern\topsep\centering\linespread{0.3}
+}{
+  \par\kern\topsep
+} % new environment for the header
+
+% 调整头像位置：将头像放置在页面右上角，向内偏移 1cm
+\AddToShipoutPictureBG*{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north east, xshift=-2cm, yshift=-0.5cm] at (current page.north east)
+    {\includegraphics[width=2.8cm]{yyvs.jpg}};
+  \end{tikzpicture}%
+}
+
+\newcommand{\placelastupdatedtext}{% \placetextbox{<horizontal pos>}{<vertical pos>}{<stuff>}
+  \AddToShipoutPictureFG*{% Add <stuff> to current page foreground
+    \put(
+      \LenToUnit{\paperwidth-2 cm-0.2 cm+0.05cm},
+      \LenToUnit{\paperheight-1.0 cm}
+    ){\vtop{{\null}\makebox[0pt][c]{
+          \small\color{gray}\textit{}
+    }}}%
+  }%
+}%
+
+% 保存原始的 href 命令：
+\let\hrefWithoutArrow\href
+
+% 定义新的外部链接命令：
+\renewcommand{\href}[2]{\hrefWithoutArrow{#1}{\ifthenelse{\equal{#2}{}}{ }{#2 }\raisebox{.15ex}{\footnotesize \faExternalLink*}}}
+
+\begin{document}
+\newcommand{\AND}{\unskip
+  \cleaders\copy\ANDbox\hskip\wd\ANDbox
+  \ignorespaces
+}
+\newsavebox\ANDbox
+\sbox\ANDbox{}
+
+\placelastupdatedtext
+\begin{header}
+  \textbf{\fontsize{24 pt}{24 pt}\selectfont 王增焕}
+
+  \vspace{0.3 cm}
+
+  \normalsize
+  \mbox{{\color{black}\footnotesize\faMapMarker*}\hspace*{0.13cm}深圳}%
+  \kern 0.25 cm%
+  \AND%
+  \kern 0.25 cm%
+  \mbox{\hrefWithoutArrow{mailto:w905840774@gmail.com}{\color{black}{\footnotesize\faEnvelope[regular]}\hspace*{0.13cm} w905840774@gmail.com}}%
+  \kern 0.25 cm%
+  \AND%
+  \kern 0.25 cm%
+  \mbox{\hrefWithoutArrow{tel:+86 17665252185}{\color{black}{\footnotesize\faPhone*}\hspace*{0.13cm}17665252185}}%
+  \kern 0.25 cm%
+  \AND%
+  \kern 0.25 cm%
+  \\
+  \mbox{\hrefWithoutArrow{https://wzhnb666.win/}{\color{black}{\footnotesize\faLink}\hspace*{0.13cm}wzhnb666.win}}%
+  \kern 0.25 cm%
+  \AND%
+  \kern 0.25 cm%
+  \mbox{{\color{black}{\footnotesize\faWeixin}\hspace*{0.13cm}\_wzh92}}%
+  \kern 0.25 cm%
+  \AND%
+  \kern 0.25 cm%
+  \mbox{\hrefWithoutArrow{https://github.com/wzhnbsixsixsix}{\color{black}{\footnotesize\faGithub}\hspace*{0.13cm}wzhnbsixsixsix}}%
+
+\end{header}
+
+% \vspace{0.3 cm - 0.3 cm}
+
+% \section{教育背景}
+
+%     \begin{onecolentry}
+%         \href{https://rendercv.com}{RenderCV} 是一个基于 LaTeX 的简历版本控制与维护工具。它允许你从 YAML 文件生成高质量的 PDF 简历，同时支持 \textbf{Markdown 语法} 以及对 LaTeX 代码的 \textbf{完全控制}。
+%     \end{onecolentry}
+
+%     \vspace{0.2 cm}
+
+%     \begin{onecolentry}
+%         此模板的内容灵感来源于 \href{https://github.com/dnl-blkv/mcdowell-cv}{Gayle McDowell}。
+%     \end{onecolentry}
+
+\section{教育背景}
+\textbf{2022.09-2024.07}
+\quad
+\textbf{广东工业大学 | 学士 | 计算机科学与技术 | 主修课程:数据结构、计算机网络、操作系统}
+
+\textbf{2024.09-2026.06}
+\quad
+\textbf{埃克塞特大学 | 学士 | 计算机科学 | 主修课程:Deep Learning、Web Dev}
+\\
+\textbf{2026.09-2028.07}
+\quad
+\textbf{香港城市大学(东莞)| 硕士 | 人工智能 | 主修课程:ML、DP\&RL、GenAI、AI Security}
+\textbf{}
+\section{实习经历}
+% 2026-11-04: 按本轮要求突出服务化、算法与研发 Agent；事实依据和探索边界见 修改记录.md。
+
+\begin{twocolentry}{\textbf{2026.4-2026.6}}
+  \textbf{腾娱互动科技有限公司 | LightAI 多模态 AI 中台 | 后端开发实习生}
+\end{twocolentry}
+\begin{onecolentry}
+  \begin{highlights}
+  \item \textbf{云端 Agent 与 ACP 接入：}参与 CloudAgent 的 ACP 协议落地，打通云端 Agent 与业务服务的调用链路；结合 LightAI 多模态 API 聚合与异步化改造，支撑 Agent 调用模型与执行工作流。
+  \item \textbf{沙箱与工作流 Skill 设计：}围绕云端 Agent 代码执行设计沙箱方案，明确工作目录、依赖环境与执行边界；设计 Workflow Generator Skill，将业务需求转化为工作流生成与工具执行步骤。
+  \end{highlights}
+\end{onecolentry}
+
+\begin{twocolentry}{\textbf{2026.1-2026.4}}
+  \textbf{WEEX CEX | ROS风控中心(数仓组) | AI Engineer}
+\end{twocolentry}
+\begin{onecolentry}
+  \begin{highlights}
+  \item \textbf{本地 Agent 研发协作：}本地部署 Multica，串联 Jira 需求、代码仓库与 Lark 通知，将 Issue 受理、源码检索、方案生成、编码自测与 PR/MR 交付接入团队研发流程，以人工 Review 完成验收。
+  \item \textbf{Skill 系统复现与扩展探索：}面向开发团队设计 Skill 加载与任务匹配机制，将仓库约定、开发步骤和验证命令封装为可复用技能；探索由 Agent 从任务记录生成 Skill 草案，经回放验证与人工审核沉淀为团队技能库。
+  \end{highlights}
+\end{onecolentry}
+
+\begin{twocolentry}{\textbf{2025.7-2025.11}}
+  \textbf{深圳华大智造科技股份有限公司 | 前沿技术研发部(X) | Agent算法应用实习生}
+\end{twocolentry}
+\begin{onecolentry}
+  \begin{highlights}
+  \item \textbf{论文复现与算法数据构造：}复现并部署 SciAgents，依据 Pasa 论文方法构建 RL 数据集，结合准确性指标验证数据与系统效果；基于 LangGraph 开发问诊助手与血型文献 Agent，结合 Milvus RAG 实现知识检索，并发 PubMed 检索将流程耗时由 10 分钟降至 1 分钟。
+  \item \textbf{科研业务服务化：}针对 Dify 工作流与后端长耗时任务的衔接需求，基于 FastAPI 开发轮询接口，打通任务执行状态与结果获取，将论文复现服务接入 AI4Science 业务流程。
+  \end{highlights}
+\end{onecolentry}
+
+\begin{twocolentry}{\textbf{2025.5-2025.7}}
+  \textbf{杭州胜事影视文化有限公司 | AIGC内容部 | AI Agent开发}
+\end{twocolentry}
+\begin{onecolentry}
+  \begin{highlights}
+  \item \textbf{后端服务化与记忆检索：}主导 LumiLove 前后端分离架构，以 Spring Boot + MySQL 承载业务接口，结合 Redis 支撑后端服务；将 LangChain + ChromaDB 对话记忆检索封装为独立 FastAPI RAG 服务，部署至 AWS EC2/Amplify，接入 JWT 鉴权。
+  \item \textbf{Agent 工作流与应用交付：}基于 Coze 编排百万字小说的导入、篇幅规划、剧本生成与原文匹配评估流程；结合 Next.js + React 前端交付 LumiLove 应用，贯通业务界面、后端接口与 Agent 服务。
+  \end{highlights}
+\end{onecolentry}
+
+\section{项目经历}
+
+% 2026-11-04: 风控项目依据 Planning 项目 A；状态与逐项依据见 修改记录.md。
+\begin{twocolentry}{\textit{\href{https://www.kaggle.com/competitions/ieee-fraud-detection}{IEEE-CIS} · 方案设计}}
+  \textbf{交易反欺诈建模与决策评估（IEEE-CIS）}
+\end{twocolentry}
+\begin{onecolentry}
+  \textbf{项目简介：}基于公开交易与身份数据，设计从样本构建、特征工程到风险评分、阈值决策的离线实验闭环，聚焦支付欺诈识别与误拒、审核成本的平衡。
+
+  \textbf{方案技术栈：}Python, SQL, pandas, NumPy, scikit-learn, LightGBM, Optuna, SHAP
+  \begin{highlights}
+  \item \textbf{样本与特征：}以 TransactionID 关联双表，按 TransactionDT 划分训练、验证与留出测试集；仅用预测时点前的信息构建金额、频次、时间窗口与缺失模式特征，训练折内完成编码和不平衡处理，检查代理实体交叉污染。
+  \item \textbf{建模与归因：}对比规则、LR 与 LightGBM，结合类别权重、超参数搜索及特征消融验证增益；用 SHAP 分析关键特征、误报与漏报案例，记录匿名字段的解释局限。
+  \item \textbf{业务评估：}评估设计覆盖 ROC-AUC、AP、Recall@FPR、Precision@K 与金额召回；验证集选阈值，留出集评估固定误报率及审核预算下的取舍，明确误拒、审核和漏放成本假设。
+  \end{highlights}
+\end{onecolentry}
+
+% 2026-11-04: 显式分页，避免训练方案的条目跨页断句。
+\newpage
+% 2026-11-04: 依据 Kaggle Gemma 4 比赛与 TRL 文档设计；非已训练/已参赛成果，见 修改记录.md。
+\begin{twocolentry}{\textit{\href{https://www.kaggle.com/competitions/gemma-4-developer-agent}{Gemma 4} · 方案设计}}
+  \textbf{Gemma 4 开发智能体后训练（SFT + GRPO）}
+\end{twocolentry}
+\begin{onecolentry}
+  \textbf{项目简介：}参考 Gemma 4 Developer Agent 赛题，围绕代码定位、工具调用与补丁修复，设计“成功轨迹 SFT 冷启动 + 执行反馈 RL”的两阶段后训练方案。
+
+  \textbf{方案技术栈：}Python, PyTorch, Transformers, TRL, PEFT / LoRA, GRPO, pytest
+  \begin{highlights}
+  \item \textbf{数据与 SFT：}以公开开发任务、参考补丁及验证测试为起点，设计“检索--定位--修改--测试”轨迹采样与成功轨迹筛选；按仓库隔离数据，以工具调用格式构造 SFT 样本，屏蔽工具返回的训练损失。
+  \item \textbf{强化学习与奖励：}设计同任务多轨迹采样、组内相对优势与 GRPO 优化；以测试通过为主奖励，辅以有效补丁、工具格式及执行预算约束，结合 KL 正则抑制策略偏移，防范修改测试与奖励投机。
+  \item \textbf{评测与交付设计：}对比原模型、SFT、SFT+GRPO，在相同工具与预算下评估任务解决率、工具调用有效率、耗时与 Token 成本；方案按赛题 Gemma 4 31B 基座及 LoRA 提交约束设计，训练适配与效果待验证。
+  \end{highlights}
+\end{onecolentry}
+
+\begin{twocolentry}{
+  \textit{\href{https://github.com/wzhnbsixsixsix/AI-Agent-Cloud-Runtime}{AgentForge}}}
+  \textbf{AgentForge — 云原生多智能体运行时平台} \hfill \textbf{2026.04–now}
+\end{twocolentry}
+
+
+
+\begin{onecolentry}
+  \textbf{项目简介： } 基于 Go 构建的云原生 AI Agent Runtime 与 Web Control Plane，覆盖 Agent 注册、任务提交、流式执行、工具隔离、动态上下文、智能体编排与可观测性；支持 gRPC / 自研 ACP 双协议入口及 Docker Compose 一键部署。
+
+  \textbf{核心技术栈：} Go, gRPC, Redis Streams/PubSub, PostgreSQL/pgvector, Docker, React/TypeScript, WASM/Wazero, etcd, OpenTelemetry, Prometheus, Grafana
+
+  \begin{highlights}
+  \item \textbf{分布式流式执行与控制平面：}设计 \texttt{Gateway--Redis Stream--Worker} 异步执行链路，通过 Consumer Group 消费任务、Pub/Sub 回传 Token 与工具事件；实现 gRPC、ACP framed TCP 双入口及断线续传，并构建 React Control Plane，提供 Agent 注册、生命周期管理、SSE 回放、活跃 Run 刷新恢复与实时依赖健康状态。
+  \item \textbf{持久化 Agent 与安全工具运行时：}通过 Docker Engine API 创建具备独立 named volume 的持久 Agent workspace，使跨工具调用与跨 Run 文件状态可复用；构建 Docker L1 Sandbox 预热池，配置只读根文件系统、网络隔离、Capabilities 收敛及 CPU/内存/PID 限制，接入 OpenAI-compatible Function Calling，支持 bash、文件读写与 HTTP 工具调用。
+  \item \textbf{上下文、编排与平台扩展：}实现 mutable history fold、Skill 动态选择、pgvector Hybrid RAG 与 \texttt{<untrusted>} 上下文注入，以及 Supervisor Subagent、Pipeline DAG 和自动上下文压缩；将 Skill/RAG/Hook 拆分为独立 gRPC 服务，以 wazero 执行 WASM Hook，结合 etcd 服务发现、OpenTelemetry、Prometheus/Grafana 与 mock benchmark 形成可演示、可观测的运行时闭环。
+  \end{highlights}
+\end{onecolentry}
+
+\section{个人技能}
+% 2026-11-04: 按风控 JD 重排；已有实践与重点补齐项分开，详见 修改记录.md。
+\begin{onecolentry}
+  \textbf{编程与数据：}Python、SQL、Go，关系型数据库 MySQL / PostgreSQL，Linux、Git；风控数据方向覆盖 pandas / NumPy、关联聚合与窗口特征（方案学习）。
+\end{onecolentry}
+\begin{onecolentry}
+  \textbf{机器学习与风控：}LR、LightGBM / XGBoost、数据预处理、特征工程；ROC-AUC / AP、Recall@FPR、阈值与审核成本、SHAP 归因及漂移监控。
+\end{onecolentry}
+\begin{onecolentry}
+  \textbf{大模型与后训练：}PyTorch、Transformer、SFT / LoRA / QLoRA、LLaMA-Factory、数据蒸馏；后训练方案涵盖 TRL、GRPO、奖励设计与 KL 约束（待实验验证）。
+\end{onecolentry}
+\begin{onecolentry}
+  \textbf{Agent 与风险分析应用：}LangGraph、LangChain、AgentScope，多智能体协作、工具调用、RAG、上下文管理与评测；可迁移至风险案例归纳、证据检索及调查辅助。
+\end{onecolentry}
+\begin{onecolentry}
+  \textbf{工程化：}FastAPI、Docker、Redis Streams、pgvector / Milvus、CI/CD；具备异步任务、服务部署与可观测性实践。
+\end{onecolentry}
+\begin{onecolentry}
+  \textbf{语言能力：}英语（IELTS 6.5），具备良好的英文沟通与阅读能力。
+\end{onecolentry}
+
+\end{document}

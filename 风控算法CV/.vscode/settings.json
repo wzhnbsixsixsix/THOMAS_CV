@@ -1,0 +1,44 @@
+{
+  "latex-workshop.latex.search.rootFiles.include": [
+    "王增焕-CItyU-AI.tex"
+  ],
+  "latex-workshop.latex.search.rootFiles.exclude": [
+    "**/history/**",
+    "**/build/**"
+  ],
+  "latex-workshop.latex.build.enableMagicComments": false,
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "Risk CV: LuaLaTeX",
+      "tools": [
+        "risk-cv-latexmk"
+      ]
+    }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "risk-cv-latexmk",
+      "command": "/bin/bash",
+      "args": [
+        "-c",
+        "export PATH=\"$HOME/Library/TinyTeX/bin/universal-darwin:$PATH\"; exec latexmk \"$@\"",
+        "risk-cv",
+        "-cd",
+        "-lualatex",
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-outdir=build",
+        "%DOC%"
+      ]
+    }
+  ],
+  "latex-workshop.latex.outDir": "%DIR%/build",
+  "latex-workshop.view.pdf.viewer": "tab",
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  "latex-workshop.latex.autoBuild.run": "onFileChange",
+  "latex-workshop.latex.autoBuild.interval": 1000,
+  "latex-workshop.view.pdf.tab.editorGroup": "right"
+}
